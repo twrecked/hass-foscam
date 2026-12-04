@@ -1,5 +1,10 @@
 Unreleased
 
+0.1.0-beta.1
+  - Initial beta release promoting the modernized integration out of alpha.
+  - Pin pyfoscam requirement to v0.1.0-beta.1.
+  - Consolidates native async coordinators and actions, model capability probing, full switch and number platforms, Action UI selectors for PTZ/zoom/focus, local media management with retention pruning, and HTTP 206 range-request streaming.
+
 0.1.0-alpha.6
   - Pin pyfoscam to v0.1.0-alpha.4 for recording size checks, validated MP4 downloads, and a fix for Home Assistant's blocking scandir() warning.
 
