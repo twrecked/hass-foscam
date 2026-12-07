@@ -99,6 +99,15 @@ SWITCH_DESCRIPTIONS: tuple[FoscamSwitchDescription, ...] = (
         turn_on_fn=lambda u: u.async_set_siren(True),
         turn_off_fn=lambda u: u.async_set_siren(False),
     ),
+    FoscamSwitchDescription(
+        key="alarm_snapshots",
+        name="Alarm snapshots",
+        capability="alarm_snapshots",
+        icon="mdi:camera",
+        state_key="alarm_snapshots",
+        turn_on_fn=lambda u: u.async_set_alarm_snapshots(True),
+        turn_off_fn=lambda u: u.async_set_alarm_snapshots(False),
+    ),
 )
 
 
