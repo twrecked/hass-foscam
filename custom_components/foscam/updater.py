@@ -151,6 +151,15 @@ class Updater(DataUpdateCoordinator[dict[str, Any]]):
         except (FoscamError, TimeoutError, OSError):
             self._capabilities["siren"] = False
 
+        # 8. Alarm snapshots
+        try:
+            snaps = await self._camera.get_alarm_snapshots()
+            if snaps:
+                self._capabilities["alarm_snapshots"] = True
+                self._controls["alarm_snapshots"] = any(snaps.values())
+        except (FoscamError, TimeoutError, OSError):
+            self._capabilities["alarm_snapshots"] = False
+
         LOGGER.debug(
             "Camera %s capabilities detected: %s",
             self._camera.host,
@@ -159,6 +168,13 @@ class Updater(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_refresh_controls(self) -> None:
         """Periodically refresh states of supported hardware controls."""
+        if self._capabilities.get("alarm_snapshots"):
+            try:
+                snaps = await self._camera.get_alarm_snapshots()
+                self._controls["alarm_snapshots"] = any(snaps.values())
+            except (FoscamError, TimeoutError, OSError) as err:
+                LOGGER.debug("Failed refreshing alarm snapshots: %s", err)
+
         if self._capabilities.get("sleep"):
             try:
                 self._controls["sleep"] = await self._camera.is_asleep()
@@ -295,6 +311,12 @@ class Updater(DataUpdateCoordinator[dict[str, Any]]):
         self._controls["siren"] = enable
         self.async_set_updated_data(self._build_data_dict())
 
+    async def async_set_alarm_snapshots(self, enable: bool) -> None:
+        """Toggle alarm snapshots."""
+        res = await self._camera.set_alarm_snapshots(enable)
+        self._controls["alarm_snapshots"] = any(res.values())
+        self.async_set_updated_data(self._build_data_dict())
+
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch camera status and sync recordings asynchronously."""
         now = time.monotonic()
@@ -323,11 +345,11 @@ class Updater(DataUpdateCoordinator[dict[str, Any]]):
             LOGGER.debug("Recording stopped, forcing media refresh")
             self._last_recordings_check = 0.0
 
-        # 3. Refresh media catalog periodically (using persistent caching)
+        # 3. Refresh media catalog periodically (using persistent caching, skipping slow snapshot traversal)
         if (self._last_recordings_check + RECORDINGS_TIMEOUT) < now:
             try:
                 LOGGER.debug("Refreshing media library from camera")
-                await self._media.refresh()
+                await self._media.refresh(include_snapshots=False)
             except (FoscamError, TimeoutError, OSError) as err:
                 LOGGER.warning("Failed scanning media on %s: %s", self._camera.host, err)
             self._last_recordings_check = now

@@ -1,5 +1,10 @@
 Unreleased
 
+0.1.0-beta.2
+  - Pin pyfoscam requirement to v0.1.0-beta.3.
+  - Skip slow remote snapshot directory traversal during periodic media library refreshes (include_snapshots=False), reducing coordinator refresh time from minutes to seconds.
+  - Added new Alarm Snapshots switch entity (`switch.<camera>_alarm_snapshots`) to toggle camera motion/human alarm snapshot linkage directly from Home Assistant.
+
 0.1.0-beta.1
   - Initial beta release promoting the modernized integration out of alpha.
   - Pin pyfoscam requirement to v0.1.0-beta.1.
